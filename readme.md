@@ -1,0 +1,1 @@
+Va dans Chrome → Extensions → Mode développeur → Charger l’extension non empaquetée → dossier de l’extension.
