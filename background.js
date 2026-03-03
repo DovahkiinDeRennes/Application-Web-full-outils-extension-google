@@ -1,24 +1,21 @@
-async function getPassword(username) {
-    const token = 'MON_TOKEN_SECRET';
-    const url = `http://127.0.0.1:8000/api/password?user=${encodeURIComponent(username)}`;
-    
-    const response = await fetch(url, {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === "GET_PASSWORD") {
+  
+      fetch(`http://localhost:8000/api/password?url=${encodeURIComponent(message.url)}&identifier=${encodeURIComponent(message.identifier)}`, {
+        method: "GET",
+        credentials: "include",
         headers: {
-            'X-API-TOKEN': token
+          "X-API-TOKEN": "test"
         }
-    });
-    if (!response.ok) {
-        console.error("Erreur API:", response.statusText);
-        return null;
+      })
+        .then(res => res.json())
+        .then(data => {
+          sendResponse({ success: true, data });
+        })
+        .catch(error => {
+          sendResponse({ success: false, error: error.toString() });
+        });
+  
+      return true; 
     }
-    const data = await response.json();
-    return data.password;
-}
-
-// Exemple : message depuis content.js
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (msg.action === "get_password") {
-        getPassword(msg.username).then(password => sendResponse({password}));
-        return true; // pour indiquer réponse asynchrone
-    }
-});
+  });
